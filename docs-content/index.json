@@ -3,8 +3,8 @@
     "repo": "lablup/mlxcel",
     "ref": "main",
     "dir": "docs",
-    "commit": "c97a5bcc07967d8443dc6abea74ac4a711ef6b28",
-    "commitDate": "2026-12-26T05:37:21Z"
+    "commit": "cd8812d76f99aca5226bed08d3dca9f16407bb43",
+    "commitDate": "2026-12-27T09:22:24Z"
   },
   "files": [
     {
@@ -65,7 +65,7 @@
       "name": "CONTINUOUS_BATCHING.md",
       "slug": "CONTINUOUS_BATCHING",
       "title": "Continuous batching and disaggregated serving",
-      "size": 179028
+      "size": 179151
     },
     {
       "name": "dense-prediction.md",
@@ -95,7 +95,7 @@
       "name": "environment-variables.md",
       "slug": "environment-variables",
       "title": "Environment variables",
-      "size": 428454
+      "size": 430783
     },
     {
       "name": "sparse-paged-decode.md",
@@ -281,7 +281,7 @@
       "name": "supported-models.md",
       "slug": "supported-models",
       "title": "Supported models",
-      "size": 545031
+      "size": 545218
     },
     {
       "name": "token-classification.md",
