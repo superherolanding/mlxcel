@@ -3,8 +3,8 @@
     "repo": "lablup/mlxcel",
     "ref": "main",
     "dir": "docs",
-    "commit": "cd8812d76f99aca5226bed08d3dca9f16407bb43",
-    "commitDate": "2026-12-27T09:22:24Z"
+    "commit": "f175831cfca83b54600e38e302cbf1ca02976755",
+    "commitDate": "2026-12-28T08:11:19Z"
   },
   "files": [
     {
@@ -35,7 +35,7 @@
       "name": "benchmarks.md",
       "slug": "benchmarks",
       "title": "Benchmarks",
-      "size": 121403
+      "size": 121663
     },
     {
       "name": "block-diffusion.md",
@@ -83,19 +83,25 @@
       "name": "docker.ko.md",
       "slug": "docker.ko",
       "title": "Docker에서 mlxcel 실행하기",
-      "size": 21579
+      "size": 21689
     },
     {
       "name": "embeddings.md",
       "slug": "embeddings",
       "title": "Embeddings and reranking APIs and CLI",
-      "size": 73026
+      "size": 73286
     },
     {
       "name": "environment-variables.md",
       "slug": "environment-variables",
       "title": "Environment variables",
-      "size": 430783
+      "size": 435636
+    },
+    {
+      "name": "fp4-execution.md",
+      "slug": "fp4-execution",
+      "title": "FP4 execution in inference",
+      "size": 19050
     },
     {
       "name": "sparse-paged-decode.md",
@@ -113,7 +119,7 @@
       "name": "installation.md",
       "slug": "installation",
       "title": "Installation",
-      "size": 133679
+      "size": 134644
     },
     {
       "name": "kubernetes.ko.md",
@@ -131,7 +137,7 @@
       "name": "llama-server-compat.md",
       "slug": "llama-server-compat",
       "title": "llama-server compatibility boundary (b10621)",
-      "size": 169478
+      "size": 170377
     },
     {
       "name": "lora.md",
@@ -155,7 +161,7 @@
       "name": "README.md",
       "slug": "README",
       "title": "mlxcel documentation layout",
-      "size": 14943
+      "size": 15031
     },
     {
       "name": "adding-models.md",
@@ -239,7 +245,7 @@
       "name": "docker.md",
       "slug": "docker",
       "title": "Running mlxcel in Docker",
-      "size": 18309
+      "size": 18352
     },
     {
       "name": "kubernetes.md",
@@ -263,7 +269,7 @@
       "name": "server-features.md",
       "slug": "server-features",
       "title": "Server features and deployment guide",
-      "size": 58280
+      "size": 58595
     },
     {
       "name": "mooncake-store.md",
