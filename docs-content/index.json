@@ -3,8 +3,8 @@
     "repo": "lablup/mlxcel",
     "ref": "main",
     "dir": "docs",
-    "commit": "f175831cfca83b54600e38e302cbf1ca02976755",
-    "commitDate": "2026-12-28T08:11:19Z"
+    "commit": "cb23301a700e3ba07010091faf4c003ef4afb123",
+    "commitDate": "2026-12-29T09:56:35Z"
   },
   "files": [
     {
@@ -23,7 +23,7 @@
       "name": "architecture.md",
       "slug": "architecture",
       "title": "Architecture overview",
-      "size": 22336
+      "size": 22481
     },
     {
       "name": "audio-preprocessing.md",
@@ -35,13 +35,13 @@
       "name": "benchmarks.md",
       "slug": "benchmarks",
       "title": "Benchmarks",
-      "size": 121663
+      "size": 122501
     },
     {
       "name": "block-diffusion.md",
       "slug": "block-diffusion",
-      "title": "Block-diffusion generation (DiffusionGemma)",
-      "size": 20184
+      "title": "Block-diffusion generation",
+      "size": 33017
     },
     {
       "name": "cascade-attention.md",
@@ -65,7 +65,7 @@
       "name": "CONTINUOUS_BATCHING.md",
       "slug": "CONTINUOUS_BATCHING",
       "title": "Continuous batching and disaggregated serving",
-      "size": 179151
+      "size": 179240
     },
     {
       "name": "dense-prediction.md",
@@ -95,13 +95,13 @@
       "name": "environment-variables.md",
       "slug": "environment-variables",
       "title": "Environment variables",
-      "size": 435636
+      "size": 436992
     },
     {
       "name": "fp4-execution.md",
       "slug": "fp4-execution",
       "title": "FP4 execution in inference",
-      "size": 19050
+      "size": 21593
     },
     {
       "name": "sparse-paged-decode.md",
@@ -136,8 +136,8 @@
     {
       "name": "llama-server-compat.md",
       "slug": "llama-server-compat",
-      "title": "llama-server compatibility boundary (b10621)",
-      "size": 170377
+      "title": "llama-server compatibility boundary (v1.2.0)",
+      "size": 174212
     },
     {
       "name": "lora.md",
@@ -161,7 +161,7 @@
       "name": "README.md",
       "slug": "README",
       "title": "mlxcel documentation layout",
-      "size": 15031
+      "size": 15151
     },
     {
       "name": "adding-models.md",
@@ -257,7 +257,7 @@
       "name": "cli.md",
       "slug": "cli",
       "title": "Running models from the command line",
-      "size": 5081
+      "size": 5412
     },
     {
       "name": "model-surgery.md",
@@ -269,7 +269,7 @@
       "name": "server-features.md",
       "slug": "server-features",
       "title": "Server features and deployment guide",
-      "size": 58595
+      "size": 58918
     },
     {
       "name": "mooncake-store.md",
@@ -287,7 +287,7 @@
       "name": "supported-models.md",
       "slug": "supported-models",
       "title": "Supported models",
-      "size": 545218
+      "size": 546112
     },
     {
       "name": "token-classification.md",
@@ -299,7 +299,7 @@
       "name": "tuning-profiles.md",
       "slug": "tuning-profiles",
       "title": "Tuning profiles",
-      "size": 20694
+      "size": 46745
     },
     {
       "name": "turbo-kv-cache.md",
