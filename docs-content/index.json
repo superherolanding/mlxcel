@@ -3,8 +3,8 @@
     "repo": "lablup/mlxcel",
     "ref": "main",
     "dir": "docs",
-    "commit": "cb23301a700e3ba07010091faf4c003ef4afb123",
-    "commitDate": "2026-12-29T09:56:35Z"
+    "commit": "bb92e9671d226635e0e070778cd8e0a2575e8cda",
+    "commitDate": "2026-12-30T08:18:58Z"
   },
   "files": [
     {
@@ -35,13 +35,13 @@
       "name": "benchmarks.md",
       "slug": "benchmarks",
       "title": "Benchmarks",
-      "size": 122501
+      "size": 123131
     },
     {
       "name": "block-diffusion.md",
       "slug": "block-diffusion",
       "title": "Block-diffusion generation",
-      "size": 33017
+      "size": 37100
     },
     {
       "name": "cascade-attention.md",
@@ -95,7 +95,7 @@
       "name": "environment-variables.md",
       "slug": "environment-variables",
       "title": "Environment variables",
-      "size": 436992
+      "size": 437416
     },
     {
       "name": "fp4-execution.md",
@@ -287,7 +287,7 @@
       "name": "supported-models.md",
       "slug": "supported-models",
       "title": "Supported models",
-      "size": 546112
+      "size": 546332
     },
     {
       "name": "token-classification.md",
@@ -299,7 +299,7 @@
       "name": "tuning-profiles.md",
       "slug": "tuning-profiles",
       "title": "Tuning profiles",
-      "size": 46745
+      "size": 50021
     },
     {
       "name": "turbo-kv-cache.md",

@@ -82,7 +82,7 @@ and [MIR](#mir) decode modes are refused for every other model.
 | `--seed N` | unset (nondeterministic) | Seeds MLX's global RNG, which also controls canvas initialization. Two runs with the same seed and temperature 0 produce identical output. |
 | `--generation-mode ar\|diffusion\|linear_speculative` | checkpoint `default_generation_mode` (`ar` when absent) | Nemotron-Labs-Diffusion and [MIR](#mir), whose default is `ar`. Other models refuse `diffusion` and `linear_speculative`. |
 | `--diffusion-transfer-sampler NAME`, `--diffusion-min-threshold FLOAT`, `--diffusion-scaling-factor FLOAT`, `--diffusion-num-to-transfer N`, `--diffusion-max-transfer-per-step N`, `--ar-weight FLOAT` | checkpoint, then reference defaults | Nemotron-Labs-Diffusion block diffusion only; see [Samplers](#samplers). |
-| `--diffusion-block-length 8\|16\|32` | 16; 8 for `linear_speculative` on Apple GPUs | MIR's `diffusion` and `linear_speculative` modes only. |
+| `--diffusion-block-length 6\|8\|16\|32` | 16; for `linear_speculative` on Apple GPUs 8, or 6 when the checkpoint is quantized | MIR's `diffusion` and `linear_speculative` modes only; 6 is for `linear_speculative` only. |
 | `--diffusion-edit-threshold FLOAT` | off | MIR block diffusion only; see [MIR](#mir). |
 | `--diffusing`, `--diffusing-interval N` | off, `1` | Show the open block in the terminal; see [Watching the denoising in the terminal](#watching-the-denoising-in-the-terminal). |
 
@@ -201,7 +201,7 @@ Serve-level flags that affect diffusion models:
 | `--diffusion-threshold FLOAT` | `0.9` | Confidence threshold; validated to `[0, 1]` at startup. |
 | `--max-denoising-steps N` | checkpoint default (typically 48) | Maximum denoising iterations per canvas block. |
 | `--generation-mode`, `--diffusion-transfer-sampler`, `--diffusion-min-threshold`, `--diffusion-scaling-factor`, `--diffusion-num-to-transfer`, `--diffusion-max-transfer-per-step`, `--ar-weight` | checkpoint, then reference defaults | Nemotron-Labs-Diffusion only; see [its server section](#server). |
-| `--diffusion-block-length`, `--diffusion-edit-threshold` | 16 (8 for `linear_speculative` on Apple GPUs), off | MIR only; see [MIR](#mir). |
+| `--diffusion-block-length`, `--diffusion-edit-threshold` | 16 (for `linear_speculative` on Apple GPUs 8, or 6 when the checkpoint is quantized), off | MIR only; see [MIR](#mir). |
 | `--diffusing-interval N` | `1` | Emit a provisional snapshot every N denoising steps, or every N rounds of MIR's self-speculation (positive integers only). |
 
 On both OpenAI endpoints, `max_denoising_steps` (positive integer),
@@ -469,12 +469,14 @@ tokenizer. Ordinary DeepSeek-V4 checkpoints refuse the two extra modes.
 | `diffusion` | Block diffusion. |
 | `linear_speculative` | Self-speculation: a drafted block, verified autoregressively. |
 
-Both extra modes run a block of `--diffusion-block-length` slots (8, 16 or 32)
-after the committed text. The default is 16, and 8 for `linear_speculative` on
-Apple GPUs; see [Speed of the MIR modes](#speed-of-the-mir-modes). In a denoising pass the
-slots see each other in both directions, the committed text inside the sliding
-window, and the compressed entries that closed before the block. Such a pass
-writes nothing to the caches. A mask id is never predicted, shown or returned.
+Both extra modes run a block of `--diffusion-block-length` slots (8, 16 or 32,
+and 6 for `linear_speculative` only) after the committed text. The default is
+16; for `linear_speculative` on Apple GPUs it is 8, or 6 when the checkpoint is
+quantized; see [Speed of the MIR modes](#speed-of-the-mir-modes). In a
+denoising pass the slots see each other in both directions, the committed text
+inside the sliding window, and the compressed entries that closed before the
+block. Such a pass writes nothing to the caches. A mask id is never predicted,
+shown or returned.
 
 **Block diffusion.** The block starts as one mask id per slot. Each pass fills
 every slot whose best token reaches `--diffusion-threshold` (0.9), and always
@@ -495,8 +497,9 @@ floating-point rounding of each other. `--diffusion-threshold`,
 
 Both modes are greedy. An unset temperature decodes greedily whatever the
 server default is; an explicit non-zero one is an error, on the command line,
-at startup (`--temp`) and per request. The other sampling fields and the
-reasoning budget have no effect.
+at startup (`--temp`) and per request. The other sampling fields have no
+effect, apart from the loop detection described below, nor does the reasoning
+budget.
 
 ```bash
 mlxcel generate -m models/mir-11b-preview -p "Write a binary search in Python." \
@@ -508,7 +511,19 @@ mlxcel generate -m models/mir-11b-preview -p "Write a binary search in Python." 
 mlxcel serve -m models/mir-11b-preview --generation-mode diffusion
 ```
 
-`--profile` prints the passes and the tokens per pass.
+`--profile` prints the block length, the passes and the tokens per pass.
+
+**Repetition.** `diffusion` can settle into repeating one token, whitespace
+included, until the token limit. A repetition the prompt asked for has the same
+tokens, so nothing stops by default. `mlxcel generate` prints a note on stderr
+after a `diffusion` answer with 32 or more identical tokens in a row. To end
+such answers early in either mode, set `MLXCEL_LOOP_DETECTION`, for example to
+`1,20,32`. A request to `/v1/chat/completions`, `/v1/completions` or
+`/v1/responses` can override it with `max_pattern_size`, `min_pattern_size` and
+`min_count`; see [Generation loop
+detection](environment-variables.md#generation-loop-detection-issue-432). Only
+final tokens are checked. A block that is still being denoised often shows one
+token in many slots before later passes replace it, and is left alone.
 
 ### Speed of the MIR modes
 
@@ -520,16 +535,38 @@ per cell, in tokens per second:
 
 | Prompt | `ar` | Mode | block 8 | block 16 | block 32 |
 |--------|-----:|------|--------:|---------:|---------:|
-| Code | 23.5 | `linear_speculative` | 42.6 | 39.3 | 40.2 |
-| | | `diffusion` | 17.4 | 14.7 | 14.4 |
-| English | 22.3 | `linear_speculative` | 29.7 | 24.3 | 22.6 |
-| | | `diffusion` | 17.4 | 14.9 | 14.6 |
-| Korean | 23.4 | `linear_speculative` | 26.8 | 21.8 | 20.6 |
-| | | `diffusion` | 16.9 | 14.3 | 14.9 (repeats) |
+| Code | 23.9 | `linear_speculative` | 47.1 | 39.6 | 38.9 |
+| | | `diffusion` | 19.7 | 15.0 | 14.5 |
+| English | 24.6 | `linear_speculative` | 33.6 | 24.5 | 22.4 |
+| | | `diffusion` | 19.1 | 15.0 | 14.5 |
+| Korean | 24.5 | `linear_speculative` | 29.5 | 22.6 | 20.9 |
+| | | `diffusion` | 19.2 | 14.9 | 14.9 (repeats) |
 
 `linear_speculative` returned the token ids of `ar` in every cell. `diffusion`
 writes its own answer, and at the default threshold it settled about one token
 per pass, so it was slower than `ar` on all three prompts.
+
+A block of 6 is not a length MIR was trained with, so only `linear_speculative`,
+where the verification decides every token, accepts it. On Apple GPUs it is the
+default there for a checkpoint with any quantized weight, and 8 is for any
+other. Measured on the same machine over 24 other prompts (eight of each kind,
+greedy, 128 tokens, one run each), in tokens per second:
+
+| Prompts | bf16, block 8 | bf16, block 6 | 4-bit, block 8 | 4-bit, block 6 |
+|---------|--------------:|--------------:|---------------:|---------------:|
+| Code | 47.7 | 44.2 | 50.4 | 52.9 |
+| English | 28.3 | 29.5 | 30.1 | 34.4 |
+| Korean | 32.5 | 33.3 | 36.2 | 39.1 |
+| All | 34.6 | 34.8 | 37.3 | 41.0 |
+| Prompts where 6 is faster | | 13 of 24 | | 22 of 24 |
+
+On bf16 the two lengths are level over all prompts and code is 7% slower at 6,
+so bf16 keeps 8. The 4-bit checkpoint is an mlx-vlm conversion with MXFP4
+experts and MXFP8 attention. Other quantizations have not been measured.
+
+On Apple GPUs the first pass over more than 16 tokens (a block of 32, or more
+than 16 `ar` requests in one batch) makes an f32 copy of the vocabulary matrix
+and keeps it, which adds 2.3 GB with this checkpoint.
 
 Other Apple GPUs, CUDA and ROCm have not been measured, and the latter two keep
 16. To measure a device, build mlxcel for it and run:
@@ -538,10 +575,42 @@ Other Apple GPUs, CUDA and ROCm have not been measured, and the latter two keep
 python3 scripts/bench_mir_modes.py ./target/release/mlxcel models/mir-11b-preview --reps 3
 ```
 
-It times `ar`, then self-speculation and block diffusion at every block length,
-and prints the tokens per pass, whether the token ids match those of `ar`, and
-the share of distinct 4-token windows, which falls when an answer repeats
-itself.
+It times `ar`, then self-speculation and block diffusion at every block length
+each accepts, and prints the tokens per pass, whether the token ids match those
+of `ar`, and the share of distinct 4-token windows, which falls when an answer
+repeats itself. On a laptop, add `--cooldown 60`: sustained load slows the modes
+unequally.
+
+For a fixed-length comparison against another AR model, build
+`mlxcel-bench-decode` with the same backend features and use `--bench-decode`. On a GB10 host, run the suite under
+the GPU lock as shown here.
+
+```bash
+gpu-lock run --tag mir-modes -- python3 scripts/bench_mir_modes.py \
+  ./target/release/mlxcel-bench-decode models/mir-11b-preview --bench-decode \
+  --baseline models/gemma-4-12b-it-bf16 --blocks default --tokens 384 --reps 3 \
+  --prompt "Write a Python class for an LRU cache with short comments." \
+  --csv mir-modes.csv
+```
+
+Each repetition loads the model once, warms up with 20 tokens, then generates
+the full budget with EOS suppressed, greedy decoding and no preview. The table
+reports medians and the CSV records each run. The rates exclude prompt
+processing and model loading. AR and self-speculation produce the first token
+during prefill, so their decode window counts 383 tokens here. Block diffusion
+counts all 384. Only committed tokens count, and the time includes denoising,
+drafting and verification where applicable. The ratio uses MIR AR as the denominator.
+Token IDs are compared only within MIR. A prefix of 20 means the first 20
+tokens matched. Different tokenizers can produce different token counts for
+the same text.
+
+### Time to the first token
+
+Every mode reads the prompt causally, so a long prompt takes about the same
+time in all three: 4.5 to 4.6 s for 3,643 tokens with the bf16 checkpoint on an
+M3 Ultra. `ar` and `linear_speculative` then show the first token almost at
+once. `diffusion` first has to settle a whole block, which took 1.2 s more for
+16 slots; with `diffusing` the draft of that block is visible earlier.
 
 ### MIR in the server
 
@@ -549,13 +618,15 @@ The mode is fixed at startup for every request. `ar` is batched like any text
 model. The rest of this section is about `diffusion` and `linear_speculative`,
 which serve one request at a time in arrival order. A cancelled request stops
 before the next forward pass. Reasoning and tool calls are parsed as in `ar`.
+The startup log names the block length in use.
 
 - `diffusing: true` previews the committed text followed by the model's current
   prediction for every slot of the block, so edits are visible. In
   `linear_speculative` each round previews its draft and then its verified
   text.
 - `max_denoising_steps` and `diffusion_threshold` override the serve flags for
-  one request. `max_tokens`, `stop` and `ignore_eos` apply.
+  one request. `max_tokens`, `stop`, `ignore_eos` and the loop detection fields
+  apply.
 - `--ctx-size` and `--max-kv-size` bound a request as in `ar`: a prompt that
   does not fit is refused, and an answer that reaches the bound ends with
   `finish_reason: "length"`.

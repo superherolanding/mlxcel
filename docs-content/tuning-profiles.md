@@ -140,6 +140,64 @@ fallback, unmeasured row or disagreement between loads keeps the affected
 row out of the `shortlist`. The list is input to quality evaluation only.
 The comparison writes neither a launch tactic nor a precision profile.
 
+## Tuning a combined profile
+
+Use `mlxcel tune --all` to measure kernel tactics and serving knobs together.
+The ordinary searches keep arithmetic fixed. To also search FP4 precision,
+add `--include-numeric`, an explicit quality budget and a local evaluation
+corpus. This consent applies to the gated FP4 search. Numeric knobs from
+standalone kernel or serving sweeps are excluded from the combined search.
+
+```bash
+model=models/gpt-oss-20b-mxfp4-q4
+mlxcel tune --all -m "$model" --parallel 1 --clients 1 --dry-run
+mlxcel tune --all -m "$model" --parallel 1 --clients 1 \
+  --input-len 512 --output-len 64 --prompts 4 \
+  --include-numeric --eval-corpus corpus.txt --max-ppl-increase 2% \
+  --max-trials 8 --output profile.json
+MLXCEL_TUNING_PROFILE="$PWD/profile.json" mlxcel tune --show-profile -m "$model"
+```
+
+A dry run writes nothing. Use at least one prompt and one parallel slot per
+client. Use `--knob` to limit the serving sweep and `--quick` to shorten kernel
+sampling. The final comparison always has three measured rounds after a warmup.
+Each arm starts a fresh server on the requested port. The default and forced
+W4A16 controls disable profile lookup. The finalist loads only the private
+trial file. All children inherit the caller's TF32 setting, including an unset
+`MLX_ENABLE_TF32`. Keep the same setting when loading the profile.
+
+The child searches retain existing knobs and tactics without a new winner.
+The precision worker loads the staged combination before evaluating candidates
+and checking the winner once on held-out text. An existing precision section
+requires numeric consent and a new validated winner or a separate output path.
+The combined run discards its private progress files on exit. Use standalone
+`--precision` for resumable exploration.
+
+The final comparison reports median time to first token, time per subsequent
+token, total request latency and output tokens per second over streaming HTTP.
+The MLX allocator peak comes from the child server's `mlxcel_mlx_peak_bytes`
+gauge and includes model loading. Latency is the default objective for one
+client and throughput for multiple clients. To publish, the combination must
+beat the unchanged default beyond both the measured relative spread and
+`--min-gain`. A failed quality check, missing dispatch policy, child failure,
+timeout or concurrent edit leaves the destination untouched. Only a complete
+winner replaces it atomically. Use `MLXCEL_TUNING_PROFILE=off` to bypass it.
+
+For [GB10 examples and limitations](benchmark_results/fp4-tuning-gb10-2026-12-30/README.md),
+compare the measured input length, concurrency, clock limits and checkpoint
+identity with your deployment. A matching profile can apply outside its measured
+workload. Recheck it after a clock policy change or a substantial workload shift.
+To inspect the reason for a miss, start a fresh process with the same environment.
+
+```bash
+MLXCEL_TUNING_PROFILE="$PWD/profile.json" mlxcel tune --show-profile -m "$model"
+# Keep the kernel and serving settings but override activation precision.
+MLXCEL_TUNING_PROFILE="$PWD/profile.json" MLXCEL_FP4_MODE=w4a16 \
+  mlxcel generate -m "$model" -p "The city is" -n 16
+# Bypass the entire profile.
+MLXCEL_TUNING_PROFILE=off mlxcel generate -m "$model" -p "The city is" -n 16
+```
+
 ## Running a precision search
 
 An FP4 checkpoint (NVFP4 or MXFP4) can run with higher precision activations (W4A16) or with FP4 activations (W4A4). W4A4 is faster in some phases and changes the numbers in all of them. `mlxcel tune --precision` is the search for the fastest assignment that stays within a quality budget. Use `--dry-run` to inspect the plan without loading weights. Remove it to run the offline search.

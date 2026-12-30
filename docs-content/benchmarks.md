@@ -58,7 +58,8 @@ opts out for a bisect.
 | Path | First token | Numerator |
 |------|-------------|-----------|
 | Engine direct completion (`mlxcel-bench-decode`, `bench_decode.sh`, plain `generate`), speculative engine, MTP (single and batched, counted per row), DFlash, the `mlxcel-bench-engine` server probe | produced in prefill, outside the window | N-1 |
-| Pipeline-parallel `generate`, diffusion generators (`diffusion_gemma`, `llada2_moe`) | produced inside the window | N |
+| MIR self-speculation (`mlxcel-bench-decode --generation-mode linear_speculative`) | causal argmax during prefill | N-1 |
+| MIR block diffusion (`mlxcel-bench-decode --generation-mode diffusion`), pipeline-parallel `generate`, diffusion generators (`diffusion_gemma`, `llada2_moe`) | produced inside the window | N |
 
 `decode_ms` and `generated_tokens` do not depend on this rule. Only the rate does. At N = 128 the two conventions differ by 128/127, 0.79%.
 
@@ -712,6 +713,13 @@ writes its own trace, which is what lets process-global switches like
 `scripts/compare_logit_traces.py` reads two traces.
 
 For FP4 work, use the [independent arithmetic oracle, actual-execution trace and fixed paired-run recipe](fp4-execution.md#repeatable-correctness-and-quality-evidence). A requested mode or matching automatic/forced output is not proof that a W4A4 kernel ran.
+
+The [GB10 FP4 tuning measurements](benchmark_results/fp4-tuning-gb10-2026-12-30/README.md)
+pair retained-KV quality checks with separate streaming server timings. They
+include rejected configurations, allocator peaks and the host's clock conditions.
+When reproducing the results, record any stability cap, its activation state and
+the observed clocks during the run. An advertised maximum does not establish
+the operating frequency.
 
 For native batched decode, set `MLXCEL_TRACE_BATCH_ROWS=N`. The harness assigns fresh sequence ids, prefills N independent corpus rows with distinct context lengths, advances every traced position through a width-one `forward_batched_with_ids` call, and emits only row zero. This makes `N=1` and `N=4` directly comparable while exercising the serving decode shape. Combined with `MLXCEL_TRACE_IMAGE`, row zero runs the actual image embedding prefill (including its MRoPE delta) and the remaining rows use text-only prefixes, covering the mixed Qwen-VL serving shape.
 
