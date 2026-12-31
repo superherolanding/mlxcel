@@ -3,8 +3,8 @@
     "repo": "lablup/mlxcel",
     "ref": "main",
     "dir": "docs",
-    "commit": "bb92e9671d226635e0e070778cd8e0a2575e8cda",
-    "commitDate": "2026-12-30T08:18:58Z"
+    "commit": "b17a6eb7db3a1e8cd3b4adf180b415378e4bf5ae",
+    "commitDate": "2026-12-31T09:22:25Z"
   },
   "files": [
     {
@@ -35,13 +35,13 @@
       "name": "benchmarks.md",
       "slug": "benchmarks",
       "title": "Benchmarks",
-      "size": 123131
+      "size": 123774
     },
     {
       "name": "block-diffusion.md",
       "slug": "block-diffusion",
       "title": "Block-diffusion generation",
-      "size": 37100
+      "size": 37667
     },
     {
       "name": "cascade-attention.md",
@@ -59,7 +59,7 @@
       "name": "code-guidelines.md",
       "slug": "code-guidelines",
       "title": "Code Modification Guidelines",
-      "size": 38611
+      "size": 38629
     },
     {
       "name": "CONTINUOUS_BATCHING.md",
@@ -95,7 +95,7 @@
       "name": "environment-variables.md",
       "slug": "environment-variables",
       "title": "Environment variables",
-      "size": 437416
+      "size": 436684
     },
     {
       "name": "fp4-execution.md",
@@ -287,7 +287,7 @@
       "name": "supported-models.md",
       "slug": "supported-models",
       "title": "Supported models",
-      "size": 546332
+      "size": 546376
     },
     {
       "name": "token-classification.md",

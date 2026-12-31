@@ -568,8 +568,13 @@ On Apple GPUs the first pass over more than 16 tokens (a block of 32, or more
 than 16 `ar` requests in one batch) makes an f32 copy of the vocabulary matrix
 and keeps it, which adds 2.3 GB with this checkpoint.
 
-Other Apple GPUs, CUDA and ROCm have not been measured, and the latter two keep
-16. To measure a device, build mlxcel for it and run:
+On an [M5 Max](benchmark_results/mir-modes-m5max-2026-12-30.md) with bf16,
+`linear_speculative` is also fastest overall at 8. Its
+[NVFP4 export](benchmark_results/mir-modes-m5max-2026-12-30.md#quantized-checkpoints)
+is fastest at 6 on code and Korean. CUDA has one
+[GB10 comparison](benchmark_results/mir-modes-gb10-2026-12-30.md) at 16. Other
+Apple GPUs and ROCm have not been measured. CUDA and ROCm keep 16. To measure a
+device, build mlxcel for it and run:
 
 ```bash
 python3 scripts/bench_mir_modes.py ./target/release/mlxcel models/mir-11b-preview --reps 3
@@ -663,5 +668,8 @@ Editing does not repair this on the bf16 weights: at a slot that is already
 filled the model sometimes predicts the following word, with high confidence,
 and the edit then doubles it.
 
-The `nvfp4/` export in the MIR repository does not load yet. The upstream
-speed and quality numbers for the canvas modes use that export.
+The `nvfp4/` export in the MIR repository loads directly: pass its directory
+as the model. Its FP8 layers run as `mxfp8` and its routed expert as `nvfp4`.
+Only the weights are quantized; the activation quantization the export declares
+is not applied, so the upstream speed and quality numbers, which use it, do not
+carry over. Block diffusion repeats itself on this export too.
