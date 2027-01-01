@@ -3,8 +3,8 @@
     "repo": "lablup/mlxcel",
     "ref": "main",
     "dir": "docs",
-    "commit": "b17a6eb7db3a1e8cd3b4adf180b415378e4bf5ae",
-    "commitDate": "2026-12-31T09:22:25Z"
+    "commit": "80332016d53a094f29c08bd9bb2924b8b30f2f09",
+    "commitDate": "2026-12-31T11:05:54Z"
   },
   "files": [
     {
@@ -95,7 +95,7 @@
       "name": "environment-variables.md",
       "slug": "environment-variables",
       "title": "Environment variables",
-      "size": 436684
+      "size": 436726
     },
     {
       "name": "fp4-execution.md",
